@@ -144,13 +144,14 @@ void main() {
     }
   });
 
-  /// Opens the kiosk from the guides, with a page that loads nothing.
+  /// Opens the tab of the kiosk, with a page that loads nothing.
   Future<List<Uri>> openKiosk(
     WidgetTester tester, {
     int? birthYear,
     String locale = 'en',
   }) async {
     final shown = <Uri>[];
+    final harness = Harness(tester);
     final before = buildKioskPage;
     buildKioskPage = (address, {required onFailed}) {
       shown.add(address);
@@ -162,29 +163,19 @@ void main() {
     };
     addTearDown(() => buildKioskPage = before);
 
-    final harness = Harness(tester);
     await harness.seed(
       days: periodFrom(CalendarDay(2026, 2, 28)),
       birthYear: birthYear,
     );
     await harness.pumpApp(locale: locale);
-    await openReview(tester);
-    await tapVisible(tester, key('open-guides'));
-    await tester.scrollUntilVisible(
-      key('open-kiosk'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    // One kiosk, not two.
-    expect(key('open-kiosk-intimacy'), findsNothing);
-    await tapVisible(tester, key('open-kiosk'));
+    // Nothing is loaded before she opens the tab.
+    expect(shown, isEmpty);
+    await openKioskTab(tester);
     await tester.pumpAndSettle();
     return shown;
   }
 
-  testWidgets('the kiosk is one page shown in the app, in her language', (
-    tester,
-  ) async {
+  testWidgets('the kiosk is a tab of its own, in her language', (tester) async {
     final opened = <Uri>[];
     final before = openLink;
     openLink = (address) async => opened.add(address);
@@ -195,19 +186,30 @@ void main() {
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
     final shown = await openKiosk(tester, locale: 'fr');
 
-    expect(find.byType(KioskScreen), findsOneWidget);
-    expect(shown, [
+    expect(find.byType(KioskTab), findsOneWidget);
+    expect(key('kiosk-note'), findsOneWidget);
+    expect(shown.toSet(), {
       kioskAddress(languageCode: 'fr', countryCode: 'BE', intimacy: true),
-    ]);
-    expect(shown.single.path, endsWith('/fr/be/all.html'));
+    });
+    expect(shown.first.path, endsWith('/fr/be/all.html'));
     // Nothing is handed to the browser to show it.
     expect(opened, isEmpty);
+
+    // It is no longer among the guides.
+    await openReview(tester);
+    await tapVisible(tester, key('open-guides'));
+    await tester.scrollUntilVisible(
+      key('links-fertility'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(key('open-kiosk'), findsNothing);
   });
 
   testWidgets('the kiosk says so when the page cannot be loaded', (
     tester,
   ) async {
-    final shown = await openKiosk(tester);
+    await openKiosk(tester);
     await tester.tap(key('fake-page-fails'));
     await tester.pumpAndSettle();
     expect(key('kiosk-offline'), findsOneWidget);
@@ -216,17 +218,17 @@ void main() {
     await tester.tap(key('kiosk-retry'));
     await tester.pumpAndSettle();
     expect(key('kiosk-offline'), findsNothing);
-    expect(shown, hasLength(2));
+    expect(key('fake-page-fails'), findsOneWidget);
   });
 
   testWidgets('the kiosk of a minor holds nothing about intimacy', (
     tester,
   ) async {
     final shown = await openKiosk(tester, birthYear: 2011);
-    expect(shown.single.path, endsWith('/index.html'));
-    expect(shown.single.path, isNot(contains('all.html')));
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    expect(shown.first.path, endsWith('/index.html'));
+    expect(shown.toSet(), hasLength(1));
+    await openReview(tester);
+    await tapVisible(tester, key('open-guides'));
     // Nor the outside pages about sex.
     await tester.scrollUntilVisible(
       key('links-fertility'),

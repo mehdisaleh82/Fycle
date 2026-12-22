@@ -7,15 +7,16 @@ import 'cycle_model.dart';
 import 'day_sheet.dart';
 import 'insights_screen.dart';
 import 'journal_tab.dart';
+import 'kiosk_screen.dart';
 import 'labels.dart';
 import 'settings_screen.dart';
 import 'today_tab.dart';
 
-/// The four parts of the app.
-enum HomeTab { home, journal, review, settings }
+/// The five parts of the app.
+enum HomeTab { home, journal, review, kiosk, settings }
 
 /// The frame of the app once it is set up: a home button at the top, and
-/// four named tabs at the bottom.
+/// five named tabs at the bottom.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({
     super.key,
@@ -136,6 +137,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               label: l10n.tabReview,
             ),
             NavigationDestination(
+              icon: const Icon(Icons.newspaper_outlined),
+              selectedIcon: const Icon(Icons.newspaper),
+              label: l10n.tabKiosk,
+            ),
+            NavigationDestination(
               icon: const Icon(Icons.settings_outlined),
               selectedIcon: const Icon(Icons.settings),
               label: l10n.settingsTitle,
@@ -166,6 +172,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             model: model,
             environment: environment,
           ),
+          // Built when she opens the tab, and only then: nothing is loaded
+          // from the web before.
+          HomeTab.kiosk => KioskTab(header: header, model: model),
           HomeTab.settings => SettingsScreen(
             header: header,
             model: model,

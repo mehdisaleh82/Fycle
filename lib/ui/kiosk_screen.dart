@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../domain/guide.dart';
 import '../domain/kiosk.dart';
 import '../l10n/app_localizations.dart';
+import 'cycle_model.dart';
 import 'links.dart';
 
 /// Shows a page of the kiosk: [onFailed] is called when it cannot be
@@ -18,22 +20,28 @@ Widget _webPage(Uri address, {required VoidCallback onFailed}) =>
 /// Replaced in tests, which load nothing.
 KioskPageBuilder buildKioskPage = _webPage;
 
-/// The kiosk, shown inside the app.
+/// The tab of the kiosk: recent articles from the press, on a web page
+/// rebuilt every day outside the app. There is one kiosk: it holds
+/// intimacy only for the one who is shown that topic.
+///
+/// The page is loaded when she opens the tab, never before: as long as
+/// she stays away from it, the app reaches nothing.
 ///
 /// This file is the one place where the app reaches the network, and it
 /// reaches one site only: the pages of the kiosk, which carry nothing of
 /// hers. A provisional exception to rules 1 and 4 of CLAUDE.md, to be
 /// removed before the stores (docs/DECISIONS.md, decision 186).
-class KioskScreen extends StatefulWidget {
-  const KioskScreen({super.key, required this.address});
+class KioskTab extends StatefulWidget {
+  const KioskTab({super.key, required this.header, required this.model});
 
-  final Uri address;
+  final Widget header;
+  final CycleModel model;
 
   @override
-  State<KioskScreen> createState() => _KioskScreenState();
+  State<KioskTab> createState() => _KioskTabState();
 }
 
-class _KioskScreenState extends State<KioskScreen> {
+class _KioskTabState extends State<KioskTab> {
   bool _failed = false;
   int _attempt = 0;
 
@@ -47,46 +55,80 @@ class _KioskScreenState extends State<KioskScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(l10n.kioskTitle)),
-      body: SafeArea(
-        child: _failed
-            ? Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.cloud_off_outlined,
-                        size: 40,
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l10n.kioskOffline,
-                        key: const ValueKey('kiosk-offline'),
-                        textAlign: TextAlign.center,
-                        style: theme.textTheme.bodyLarge,
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        key: const ValueKey('kiosk-retry'),
-                        onPressed: () => setState(() {
-                          _failed = false;
-                          _attempt++;
-                        }),
-                        child: Text(l10n.openFailedRetry),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : KeyedSubtree(
-                key: ValueKey(_attempt),
-                child: buildKioskPage(widget.address, onFailed: _onFailed),
-              ),
+    final model = widget.model;
+    final address = kioskAddress(
+      languageCode: Localizations.localeOf(context).languageCode,
+      // The region the phone is set to: the app itself keeps no country.
+      countryCode: View.of(context).platformDispatcher.locale.countryCode,
+      intimacy: showsIntimacy(
+        sexLifeVisible: model.sexLifeVisible,
+        age: model.age,
+        profile: model.profile,
       ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        widget.header,
+        // With very large text on a small phone, the note scrolls within
+        // a share of the screen: the page always keeps most of it.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.25,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.only(
+              start: 20,
+              end: 20,
+              bottom: 8,
+            ),
+            child: Text(
+              l10n.kioskNote,
+              key: const ValueKey('kiosk-note'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ),
+        ),
+        Expanded(
+          child: _failed
+              ? Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.cloud_off_outlined,
+                          size: 40,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.kioskOffline,
+                          key: const ValueKey('kiosk-offline'),
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyLarge,
+                        ),
+                        const SizedBox(height: 16),
+                        FilledButton(
+                          key: const ValueKey('kiosk-retry'),
+                          onPressed: () => setState(() {
+                            _failed = false;
+                            _attempt++;
+                          }),
+                          child: Text(l10n.openFailedRetry),
+                        ),
+                      ],
+                    ),
+                  ),
+                )
+              : KeyedSubtree(
+                  // A page per address and per attempt.
+                  key: ValueKey('$address $_attempt'),
+                  child: buildKioskPage(address, onFailed: _onFailed),
+                ),
+        ),
+      ],
     );
   }
 }

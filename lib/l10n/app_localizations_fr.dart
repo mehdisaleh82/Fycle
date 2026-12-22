@@ -3202,11 +3202,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Écrit pour l\'appli, sur le ton d\'un magazine. Ce qui touche à la sécurité sera relu par un professionnel de santé.';
 
   @override
-  String get kioskTitle => 'Le kiosque du jour';
-
-  @override
-  String get kioskBody =>
-      'Des articles récents de la presse, choisis chaque jour';
+  String get tabKiosk => 'Kiosque';
 
   @override
   String get kioskOffline =>

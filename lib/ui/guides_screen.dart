@@ -5,13 +5,11 @@ import '../domain/cycle_status.dart';
 import '../domain/desire_pattern.dart';
 import '../domain/further_reading.dart';
 import '../domain/guide.dart';
-import '../domain/kiosk.dart';
 import '../domain/start_profile.dart';
 import '../l10n/app_localizations.dart';
 import 'art.dart';
 import 'cycle_model.dart';
 import 'home_cards.dart';
-import 'kiosk_screen.dart';
 import 'links.dart';
 
 String guideTopicLabel(AppLocalizations l10n, GuideTopic topic) =>
@@ -314,54 +312,6 @@ class GuideCard extends StatelessWidget {
   }
 }
 
-/// The way to the kiosk: recent articles from the press, on a web page
-/// rebuilt every day and shown in a screen of the app. There is one kiosk:
-/// it holds intimacy only for the one who is shown that topic.
-class KioskCard extends StatelessWidget {
-  const KioskCard({super.key, required this.intimacy});
-
-  final bool intimacy;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final language = Localizations.localeOf(context).languageCode;
-    // The region the phone is set to: the app itself keeps no country.
-    final country = View.of(context).platformDispatcher.locale.countryCode;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Card(
-          key: const ValueKey('kiosk'),
-          child: ListTile(
-            key: const ValueKey('open-kiosk'),
-            leading: const Icon(Icons.newspaper_outlined),
-            title: Text(l10n.kioskTitle),
-            subtitle: Text(l10n.kioskBody),
-            trailing: const Icon(Icons.chevron_right),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => KioskScreen(
-                  address: kioskAddress(
-                    languageCode: language,
-                    countryCode: country,
-                    intimacy: intimacy,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 4, top: 6, end: 4),
-          child: Text(l10n.kioskNote, style: theme.textTheme.bodySmall),
-        ),
-      ],
-    );
-  }
-}
-
 /// Every guide, by topic, hers first.
 class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key, required this.model});
@@ -434,7 +384,6 @@ class GuidesScreen extends StatelessWidget {
             const SizedBox(height: 4),
             Text(l10n.readingNote, style: theme.textTheme.bodySmall),
             const SizedBox(height: 12),
-            KioskCard(intimacy: topics.contains(GuideTopic.intimacy)),
             for (final topic in ReadingTopic.values)
               // Nothing about sex for the one who turned it off, nor for
               // a minor.

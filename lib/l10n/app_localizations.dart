@@ -4958,17 +4958,11 @@ abstract class AppLocalizations {
   /// **'Written for the app, in the tone of a magazine. What touches on safety will be reviewed by a health professional.'**
   String get guideSourcesIntimacy;
 
-  /// Title of the button and of the screen showing the page of recent press articles.
+  /// Short name of the tab showing the page of recent press articles.
   ///
   /// In en, this message translates to:
-  /// **'Today\'s newsstand'**
-  String get kioskTitle;
-
-  /// No description provided for @kioskBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Recent articles from the press, picked every day'**
-  String get kioskBody;
+  /// **'Newsstand'**
+  String get tabKiosk;
 
   /// Shown in place of the page of press articles when it cannot be loaded.
   ///

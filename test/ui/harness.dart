@@ -19,6 +19,7 @@ import 'package:fycle/domain/symptom.dart';
 import 'package:fycle/domain/widget_snapshot.dart';
 import 'package:fycle/ui/app.dart';
 import 'package:fycle/ui/app_environment.dart';
+import 'package:fycle/ui/kiosk_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../data/fakes.dart';
@@ -171,6 +172,11 @@ final class Harness {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    // No test loads the kiosk from the web.
+    final realKioskPage = buildKioskPage;
+    buildKioskPage = (address, {required onFailed}) =>
+        const SizedBox.expand(key: ValueKey('kiosk-page'));
+    addTearDown(() => buildKioskPage = realKioskPage);
     addTearDown(() async {
       // Unmount the app so that it closes the database before the folder
       // is removed.
@@ -305,6 +311,10 @@ Finder dialogField([int index = 0]) => find
 Future<void> openJournal(WidgetTester tester) =>
     tapVisible(tester, find.byIcon(Icons.menu_book_outlined));
 
+/// Opens the tab of the kiosk.
+Future<void> openKioskTab(WidgetTester tester) =>
+    tapVisible(tester, find.byIcon(Icons.newspaper_outlined));
+
 /// Opens the review tab.
 Future<void> openReview(WidgetTester tester) =>
     tapVisible(tester, find.byIcon(Icons.insights_outlined));
@@ -419,6 +429,11 @@ Future<void> walkEveryScreen(WidgetTester tester, Harness harness) async {
   await openReviewDetail(tester);
   expect(find.byKey(const ValueKey('cycle-report')), findsOneWidget);
   await tapVisible(tester, find.byType(BackButton));
+
+  // The kiosk, in its own tab.
+  await openKioskTab(tester);
+  expect(find.byKey(const ValueKey('kiosk-note')), findsOneWidget);
+  expect(find.byKey(const ValueKey('kiosk-page')), findsOneWidget);
 
   // Settings and its dialogs.
   await tapVisible(tester, find.byIcon(Icons.settings_outlined));

@@ -3175,10 +3175,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Written for the app, in the tone of a magazine. What touches on safety will be reviewed by a health professional.';
 
   @override
-  String get kioskTitle => 'Today\'s newsstand';
-
-  @override
-  String get kioskBody => 'Recent articles from the press, picked every day';
+  String get tabKiosk => 'Newsstand';
 
   @override
   String get kioskOffline =>
