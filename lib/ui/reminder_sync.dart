@@ -64,9 +64,13 @@ class ReminderSync {
           body: switch (reminder.kind) {
             ReminderKind.periodApproaching => l10n.notificationPeriodBody,
             ReminderKind.dailyEntry => l10n.notificationDailyBody,
+            ReminderKind.dailyEntryAgain => l10n.notificationDailyAgainBody,
             ReminderKind.contraception => l10n.notificationContraceptionBody,
             ReminderKind.comingSigns => l10n.notificationSignsBody,
           },
+          opensJournal:
+              reminder.kind == ReminderKind.dailyEntry ||
+              reminder.kind == ReminderKind.dailyEntryAgain,
         ),
     ];
     if (_last == null && !settings.anyEnabled && !_failed) {

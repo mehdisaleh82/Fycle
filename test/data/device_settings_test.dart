@@ -39,6 +39,13 @@ void main() {
       db.reminderSettings = chosen;
       expect(db.reminderSettings, chosen);
 
+      // The second reminder of the day is on until she says no.
+      expect(db.reminderSettings.dailyAgainEnabled, isTrue);
+      db.reminderSettings = chosen.copyWith(dailyAgainEnabled: false);
+      expect(db.reminderSettings.dailyAgainEnabled, isFalse);
+      db.reminderSettings = chosen;
+      expect(db.reminderSettings.dailyAgainEnabled, isTrue);
+
       db.reminderSettings = chosen.copyWith(periodEnabled: false);
       expect(db.reminderSettings.periodEnabled, isFalse);
       expect(db.reminderSettings.periodTime, ClockTime(7, 45));

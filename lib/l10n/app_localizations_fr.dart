@@ -520,6 +520,21 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une notification par jour, sauf si la journée est déjà notée.';
 
   @override
+  String get reminderDailyAgainTitle => 'Deuxième rappel';
+
+  @override
+  String reminderDailyAgainSubtitle(String time) {
+    return 'À $time, seulement si la journée n\'est toujours pas notée.';
+  }
+
+  @override
+  String get reminderDailyAgainTooLate =>
+      'Ton rappel est trop tard dans la soirée pour un deuxième le même jour.';
+
+  @override
+  String get notificationDailyAgainBody => 'Ta journée, en quelques secondes ?';
+
+  @override
   String get reminderDiscreetNote =>
       'Les notifications restent discrètes : elles ne mentionnent jamais ton cycle. Elles sont programmées sur ce téléphone, sans aucun serveur.';
 

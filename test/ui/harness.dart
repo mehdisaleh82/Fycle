@@ -138,6 +138,14 @@ final class FakeReminders implements ReminderGateway {
     replacements++;
     scheduled = List.of(reminders);
   }
+
+  /// What the app does when she taps a reminder that opens the journal.
+  void Function()? tapped;
+
+  @override
+  Future<void> onJournalReminderTapped(void Function()? tapped) async {
+    this.tapped = tapped;
+  }
 }
 
 /// Stands in for Face ID, the fingerprint reader and the phone passcode.

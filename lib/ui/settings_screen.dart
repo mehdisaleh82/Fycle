@@ -365,6 +365,24 @@ class SettingsScreen extends StatelessWidget {
                       subtitle: Text(timeText(reminders.dailyTime)),
                       onTap: () => _pickDailyTime(context),
                     ),
+                  if (reminders.dailyEnabled)
+                    SwitchListTile(
+                      key: const ValueKey('daily-again'),
+                      secondary: const SizedBox(width: 24),
+                      title: Text(l10n.reminderDailyAgainTitle),
+                      subtitle: Text(
+                        reminders.dailyAgainTime == null
+                            ? l10n.reminderDailyAgainTooLate
+                            : l10n.reminderDailyAgainSubtitle(
+                                timeText(reminders.dailyAgainTime!),
+                              ),
+                      ),
+                      value: reminders.dailyAgainEnabled,
+                      onChanged: (on) => _setReminders(
+                        context,
+                        reminders.copyWith(dailyAgainEnabled: on),
+                      ),
+                    ),
                   SwitchListTile(
                     key: const ValueKey('signs-reminder'),
                     secondary: const Icon(Icons.auto_awesome_outlined),

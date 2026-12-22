@@ -161,13 +161,62 @@ void main() {
 
       expect(harness.reminders.permissionRequests, 1);
       final scheduled = harness.reminders.scheduled;
-      expect(scheduled, hasLength(dailyReminderHorizonDays));
+      // Each day: the reminder, then a second one two hours later.
+      expect(scheduled, hasLength(dailyReminderHorizonDays * 2));
       expect(scheduled.first.when, DateTime(2026, 3, 20, 20));
-      expect(scheduled.last.when, DateTime(2026, 4, 2, 20));
+      expect(scheduled.first.body, 'A moment to note your day?');
+      expect(scheduled[1].when, DateTime(2026, 3, 20, 22));
+      expect(scheduled[1].body, 'Your day, in a few seconds?');
+      expect(scheduled.last.when, DateTime(2026, 4, 2, 22));
+      // A tap on any of them leads to the journal.
+      expect(scheduled.every((r) => r.opensJournal), isTrue);
+    });
+
+    testWidgets('the second reminder can be turned off, and says its time', (
+      tester,
+    ) async {
+      final harness = await openSettings(tester);
+      // Nothing to choose while the daily reminder is off.
+      expect(find.byKey(const ValueKey('daily-again')), findsNothing);
+      await tapVisible(tester, switchOf('Daily entry reminder'));
+      expect(isOn(tester, 'Second reminder'), isTrue);
       expect(
-        scheduled.every((r) => r.body == 'A moment to note your day?'),
-        isTrue,
+        find.text('At 10:00 PM, only if the day is still not logged.'),
+        findsOneWidget,
       );
+
+      await tapVisible(tester, switchOf('Second reminder'));
+      expect(isOn(tester, 'Second reminder'), isFalse);
+      final scheduled = harness.reminders.scheduled;
+      expect(scheduled, hasLength(dailyReminderHorizonDays));
+      expect(scheduled.every((r) => r.when.hour == 20), isTrue);
+      // Turning it off or on asks the phone nothing more.
+      expect(harness.reminders.permissionRequests, 1);
+
+      // Her choice is kept on this phone.
+      final stored = await harness.read(
+        (store) => store.database.reminderSettings,
+      );
+      expect(stored.dailyAgainEnabled, isFalse);
+    });
+
+    testWidgets('a tap on the reminder opens the journal', (tester) async {
+      final harness = Harness(tester);
+      await harness.seed(days: threePeriods());
+      await harness.pumpApp();
+      expect(find.byKey(const ValueKey('log-today')), findsNothing);
+
+      harness.reminders.tapped!();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('log-today')), findsOneWidget);
+    });
+
+    testWidgets('a reminder about the period does not open the journal', (
+      tester,
+    ) async {
+      final harness = await openSettings(tester);
+      await tapVisible(tester, switchOf('Period approaching'));
+      expect(harness.reminders.scheduled.single.opensJournal, isFalse);
     });
 
     testWidgets('skips today once the day is logged', (tester) async {
@@ -180,8 +229,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('flow-medium')));
       await tester.pumpAndSettle();
 
+      // Neither the reminder of today nor its second one.
       final scheduled = harness.reminders.scheduled;
-      expect(scheduled, hasLength(dailyReminderHorizonDays - 1));
+      expect(scheduled, hasLength((dailyReminderHorizonDays - 1) * 2));
       expect(scheduled.first.when, DateTime(2026, 3, 21, 20));
     });
 
@@ -195,9 +245,9 @@ void main() {
       await resume(tester);
 
       final scheduled = harness.reminders.scheduled;
-      expect(scheduled, hasLength(dailyReminderHorizonDays));
+      expect(scheduled, hasLength(dailyReminderHorizonDays * 2));
       expect(scheduled.first.when, DateTime(2026, 3, 24, 20));
-      expect(scheduled.last.when, DateTime(2026, 4, 6, 20));
+      expect(scheduled.last.when, DateTime(2026, 4, 6, 22));
     });
   });
 
@@ -213,7 +263,7 @@ void main() {
     // Scheduled again at launch, without asking for permission again.
     expect(
       harness.reminders.scheduled,
-      hasLength(dailyReminderHorizonDays + 1),
+      hasLength(dailyReminderHorizonDays * 2 + 1),
     );
     expect(harness.reminders.permissionRequests, 2);
     await tester.tap(find.byIcon(Icons.settings_outlined));
@@ -250,7 +300,9 @@ void main() {
     expect(bodies, {
       "Un coup d'œil à ton calendrier ?",
       'Un moment pour noter ta journée ?',
+      'Ta journée, en quelques secondes ?',
     });
+    expect(find.text('Deuxième rappel'), findsOneWidget);
   });
 
   test('notification texts reveal nothing on a locked screen', () {
@@ -266,6 +318,9 @@ void main() {
       for (final text in [
         l10n.notificationPeriodBody,
         l10n.notificationDailyBody,
+        l10n.notificationDailyAgainBody,
+        l10n.notificationContraceptionBody,
+        l10n.notificationSignsBody,
         l10n.notificationChannelName,
       ]) {
         expect(revealing.hasMatch(text), isFalse, reason: '$locale: $text');

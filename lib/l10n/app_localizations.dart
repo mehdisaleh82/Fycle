@@ -962,6 +962,30 @@ abstract class AppLocalizations {
   /// **'One notification a day, skipped when the day is already logged.'**
   String get reminderDailySubtitle;
 
+  /// No description provided for @reminderDailyAgainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Second reminder'**
+  String get reminderDailyAgainTitle;
+
+  /// No description provided for @reminderDailyAgainSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}, only if the day is still not logged.'**
+  String reminderDailyAgainSubtitle(String time);
+
+  /// No description provided for @reminderDailyAgainTooLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reminder is too late in the evening for a second one the same day.'**
+  String get reminderDailyAgainTooLate;
+
+  /// No description provided for @notificationDailyAgainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your day, in a few seconds?'**
+  String get notificationDailyAgainBody;
+
   /// No description provided for @reminderDiscreetNote.
   ///
   /// In en, this message translates to:

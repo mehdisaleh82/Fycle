@@ -900,6 +900,19 @@ Quatre retours après essai sur iPhone, corrigés à la demande de l'utilisateur
     - **Numéros.** Le numéro vu dans TestFlight reste le numéro d'exécution du flux, pas celui du tag.
     - **Non vérifié à l'écriture** : que Flutter et la signature se comportent de la même façon sur un Mac Intel. La première compilation par ce chemin est celle du tag `ios-intel-build-47`.
 
+## Celle qui oublie malgré les rappels (22 décembre 2026)
+
+188. **Un deuxième rappel le même jour, et un appui qui mène au journal** (demande de l'utilisateur : sa compagne oublie malgré les rappels ; modifie 48, 129 et 161).
+    - **Écarté : culpabiliser.** Demandé d'abord (« voire faire culpabiliser »), puis écarté d'un commun accord : la règle 13 et le SPEC l'interdisent, et une appli de santé qui fait la morale se fait couper ses notifications. Retenu : moins d'effort et une seconde chance.
+    - **Deuxième rappel.** Si la journée n'est pas notée, un second rappel part deux heures après le rappel quotidien (`dailyAgainDelayMinutes`, 20 h puis 22 h par défaut). Un seul par jour, jamais de troisième. Il n'est pas programmé pour un jour déjà noté, ni s'il tombait le lendemain (rappel à 22 h ou plus tard) : le réglage le dit alors. Comme les autres, il est recalculé après chaque saisie : noter après le premier rappel annule le second.
+    - **Actif par défaut**, dès que le rappel quotidien l'est, y compris sur une appli déjà installée (choix de l'utilisateur, dans la ligne de la décision 129). Un réglage « Deuxième rappel » le coupe ; ce refus est gardé sur le téléphone (`reminder_daily_again_off`, hors export), sans migration de la base. La décision 161 disait « aucune notification ajoutée » : c'est modifié ici, pour ce seul rappel.
+    - **Texte neutre** (décision 49) : « Ta journée, en quelques secondes ? ». Le test des mots interdits couvre désormais les cinq textes de notification, pas seulement deux.
+    - **Un appui sur un rappel de saisie ouvre l'onglet Journal**, où le journal du jour est en premier, au lieu de l'accueil. La notification porte un simple mot (`journal`), rien de l'utilisatrice. Le verrou n'est pas contourné : il passe avant. Les rappels de règles, de contraception et de signes ouvrent l'accueil comme avant.
+    - **Limite d'iOS.** Un iPhone garde 64 notifications en attente par appli. Tout allumé : 14 jours × 3 rappels quotidiens + 2, soit 44. Un test échoue si le plan dépasse 64.
+    - **Aucun nouveau paquet** : `flutter_local_notifications`, déjà en place.
+    - **Hors de ce lot** : des boutons dans la notification (« Dans une heure », « Rien à signaler »). Écrire une donnée depuis l'écran verrouillé contournerait le verrou, et le code qui tourne appli fermée ne se vérifie pas sous Windows.
+    - **Vérifié** sous Windows : le calcul, le stockage, le réglage, les textes dans les deux langues, l'ouverture du journal avec une notification factice. **Non vérifié** : l'arrivée réelle des deux rappels et l'appui sur une vraie notification, appli ouverte, en arrière-plan ou fermée, qui ne se voient que sur l'iPhone.
+
 ## Questions ouvertes
 
 - **Le nom « Fycle » dans l'appli** : l'utilisateur a demandé qu'il n'apparaisse plus. Fait pour l'en-tête (décision 118). Il reste au démarrage (« Bienvenue dans Fycle »), sur l'écran de verrouillage, dans les réglages et dans l'avertissement : à confirmer avant de le retirer partout.

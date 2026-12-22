@@ -117,6 +117,8 @@ final class FycleDatabase {
   static const String _periodReminderTime = 'reminder_period_minutes';
   static const String _dailyReminder = 'reminder_daily_enabled';
   static const String _dailyReminderTime = 'reminder_daily_minutes';
+  // Stored when turned off: the second reminder is on unless she said no.
+  static const String _dailyReminderAgainOff = 'reminder_daily_again_off';
   static const String _contraceptionReminder = 'reminder_contraception_enabled';
   static const String _contraceptionReminderTime =
       'reminder_contraception_minutes';
@@ -415,6 +417,7 @@ final class FycleDatabase {
       dailyTime: ClockTime.tryFromMinutes(
         int.tryParse(_deviceSetting(_dailyReminderTime) ?? ''),
       ),
+      dailyAgainEnabled: _deviceSetting(_dailyReminderAgainOff) != _on,
       contraceptionEnabled: _deviceSetting(_contraceptionReminder) == _on,
       contraceptionTime: ClockTime.tryFromMinutes(
         int.tryParse(_deviceSetting(_contraceptionReminderTime) ?? ''),
@@ -437,6 +440,10 @@ final class FycleDatabase {
     _writeDeviceSetting(
       _dailyReminderTime,
       '${settings.dailyTime.minutesSinceMidnight}',
+    );
+    _writeDeviceSetting(
+      _dailyReminderAgainOff,
+      settings.dailyAgainEnabled ? null : _on,
     );
     _writeDeviceSetting(
       _contraceptionReminder,

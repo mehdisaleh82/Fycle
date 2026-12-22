@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../domain/calendar_day.dart';
@@ -47,10 +49,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _year = today.year;
     _month = today.month;
     WidgetsBinding.instance.addObserver(this);
+    // A tap on the reminder to log the day leads to the journal, not to
+    // the home tab. A phone that cannot tell changes nothing.
+    unawaited(_listenToReminderTaps(_openJournal));
+  }
+
+  Future<void> _listenToReminderTaps(void Function()? tapped) async {
+    try {
+      await widget.environment.reminders.onJournalReminderTapped(tapped);
+    } on Object {
+      // Never in the way of the app.
+    }
+  }
+
+  void _openJournal() {
+    if (mounted) {
+      _select(HomeTab.journal);
+    }
   }
 
   @override
   void dispose() {
+    unawaited(_listenToReminderTaps(null));
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }

@@ -149,7 +149,10 @@ void main() {
   });
 
   group('daily entry', () {
-    final settings = ReminderSettings(dailyEnabled: true);
+    final settings = ReminderSettings(
+      dailyEnabled: true,
+      dailyAgainEnabled: false,
+    );
 
     test('covers the coming days, one reminder per day', () {
       final planned = planReminders(
@@ -201,9 +204,123 @@ void main() {
     });
   });
 
+  group('second reminder of the day', () {
+    final settings = ReminderSettings(dailyEnabled: true);
+
+    test('is on with the daily reminder, two hours later', () {
+      expect(settings.dailyAgainEnabled, isTrue);
+      expect(settings.dailyAgainTime, ClockTime(22, 0));
+      final planned = planReminders(
+        settings: settings,
+        today: today,
+        now: noon,
+      );
+      expect(planned, hasLength(dailyReminderHorizonDays * 2));
+      expect(planned[0].kind, ReminderKind.dailyEntry);
+      expect(planned[0].day, today);
+      expect(planned[1].kind, ReminderKind.dailyEntryAgain);
+      expect(planned[1].day, today);
+      expect(planned[1].time, ClockTime(22, 0));
+    });
+
+    test('never more than one a day', () {
+      final planned = planReminders(
+        settings: settings,
+        today: today,
+        now: noon,
+      );
+      for (var i = 0; i < dailyReminderHorizonDays; i++) {
+        final day = today.addDays(i);
+        expect(
+          planned.where(
+            (reminder) =>
+                reminder.day == day &&
+                reminder.kind == ReminderKind.dailyEntryAgain,
+          ),
+          hasLength(1),
+        );
+      }
+    });
+
+    test('is still to come once the first has gone by unanswered', () {
+      final planned = planReminders(
+        settings: settings,
+        today: today,
+        now: ClockTime(20, 30),
+      );
+      expect(planned.first.kind, ReminderKind.dailyEntryAgain);
+      expect(planned.first.day, today);
+    });
+
+    test('is not sent for a day that is logged', () {
+      final planned = planReminders(
+        settings: settings,
+        today: today,
+        now: noon,
+        loggedDays: {today},
+      );
+      expect(planned.any((reminder) => reminder.day == today), isFalse);
+    });
+
+    test('is not sent when she turned it off', () {
+      final planned = planReminders(
+        settings: settings.copyWith(dailyAgainEnabled: false),
+        today: today,
+        now: noon,
+      );
+      expect(
+        planned.any(
+          (reminder) => reminder.kind == ReminderKind.dailyEntryAgain,
+        ),
+        isFalse,
+      );
+    });
+
+    test('is not sent without the daily reminder', () {
+      final planned = planReminders(
+        settings: ReminderSettings(),
+        today: today,
+        now: noon,
+      );
+      expect(planned, isEmpty);
+    });
+
+    test('is dropped when it would fall on the next day', () {
+      final late = settings.copyWith(dailyTime: ClockTime(22, 0));
+      expect(late.dailyAgainTime, isNull);
+      final planned = planReminders(settings: late, today: today, now: noon);
+      expect(planned, hasLength(dailyReminderHorizonDays));
+      expect(
+        settings.copyWith(dailyTime: ClockTime(21, 59)).dailyAgainTime,
+        ClockTime(23, 59),
+      );
+    });
+  });
+
+  test('with everything on, the plan fits what an iPhone keeps pending', () {
+    final planned = planReminders(
+      settings: ReminderSettings(
+        periodEnabled: true,
+        dailyEnabled: true,
+        contraceptionEnabled: true,
+        signsEnabled: true,
+      ),
+      today: today,
+      now: ClockTime(0, 0),
+      prediction: predictionFrom(today.addDays(10)),
+      signsFrom: today.addDays(8),
+    );
+    expect(planned, hasLength(dailyReminderHorizonDays * 3 + 2));
+    expect(planned.length, lessThanOrEqualTo(maxPendingReminders));
+  });
+
   test('both reminders come out in chronological order', () {
     final planned = planReminders(
-      settings: ReminderSettings(periodEnabled: true, dailyEnabled: true),
+      settings: ReminderSettings(
+        periodEnabled: true,
+        dailyEnabled: true,
+        dailyAgainEnabled: false,
+      ),
       today: today,
       now: noon,
       prediction: predictionFrom(today.addDays(5)),

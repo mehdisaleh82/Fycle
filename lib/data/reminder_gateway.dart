@@ -9,6 +9,7 @@ final class ScheduledReminder {
     required this.when,
     required this.title,
     required this.body,
+    this.opensJournal = false,
   });
 
   /// The moment to show it, on the clock of the phone.
@@ -16,15 +17,19 @@ final class ScheduledReminder {
   final String title;
   final String body;
 
+  /// Whether a tap on it takes her straight to the journal of the day.
+  final bool opensJournal;
+
   @override
   bool operator ==(Object other) =>
       other is ScheduledReminder &&
       other.when == when &&
       other.title == title &&
-      other.body == body;
+      other.body == body &&
+      other.opensJournal == opensJournal;
 
   @override
-  int get hashCode => Object.hash(when, title, body);
+  int get hashCode => Object.hash(when, title, body, opensJournal);
 
   @override
   String toString() => 'ScheduledReminder($when, $title, $body)';
@@ -45,6 +50,11 @@ abstract interface class ReminderGateway {
     List<ScheduledReminder> reminders, {
     required String channelName,
   });
+
+  /// Sets what happens when she taps a reminder that opens the journal
+  /// ([ScheduledReminder.opensJournal]), whether the app was open, in the
+  /// background or closed. Null stops listening. One listener at a time.
+  Future<void> onJournalReminderTapped(void Function()? tapped);
 }
 
 /// The notifications of iOS and Android, through flutter_local_notifications.
@@ -55,6 +65,17 @@ final class SystemReminderGateway implements ReminderGateway {
   static final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   static Future<void>? _ready;
+
+  /// What a reminder that opens the journal carries. Nothing of hers.
+  static const String _journalPayload = 'journal';
+  static void Function()? _tapped;
+  static bool _launchChecked = false;
+
+  static void _onResponse(NotificationResponse response) {
+    if (response.payload == _journalPayload) {
+      _tapped?.call();
+    }
+  }
 
   static bool get _supported => Platform.isIOS || Platform.isAndroid;
 
@@ -68,7 +89,28 @@ final class SystemReminderGateway implements ReminderGateway {
         requestBadgePermission: false,
       ),
     ),
+    onDidReceiveNotificationResponse: _onResponse,
   );
+
+  @override
+  Future<void> onJournalReminderTapped(void Function()? tapped) async {
+    _tapped = tapped;
+    if (!_supported || tapped == null) {
+      return;
+    }
+    await _initialize();
+    if (_launchChecked) {
+      return;
+    }
+    // The tap that started the app came before anyone was listening.
+    _launchChecked = true;
+    final launch = await _plugin.getNotificationAppLaunchDetails();
+    if (launch != null &&
+        launch.didNotificationLaunchApp &&
+        launch.notificationResponse?.payload == _journalPayload) {
+      _tapped?.call();
+    }
+  }
 
   @override
   Future<bool> requestPermission() async {
@@ -128,6 +170,7 @@ final class SystemReminderGateway implements ReminderGateway {
         // no time zone database is needed.
         scheduledDate: tz.TZDateTime.from(reminder.when, tz.UTC),
         notificationDetails: details,
+        payload: reminder.opensJournal ? _journalPayload : null,
         // No exact alarm: a reminder a few minutes late is fine, and this
         // needs no extra Android permission.
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,

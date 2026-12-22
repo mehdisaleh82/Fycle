@@ -47,6 +47,7 @@ final class ReminderSettings {
     ClockTime? periodTime,
     this.dailyEnabled = false,
     ClockTime? dailyTime,
+    this.dailyAgainEnabled = true,
     this.contraceptionEnabled = false,
     ClockTime? contraceptionTime,
     this.signsEnabled = false,
@@ -76,6 +77,17 @@ final class ReminderSettings {
   final bool dailyEnabled;
   final ClockTime dailyTime;
 
+  /// A second reminder later the same day, while the day is still not
+  /// logged. Only means something while [dailyEnabled] is on: it is on by
+  /// default so that turning the daily reminder on brings both.
+  final bool dailyAgainEnabled;
+
+  /// When the second reminder comes, or null when it would fall on the
+  /// next day: it is then not sent at all.
+  ClockTime? get dailyAgainTime => ClockTime.tryFromMinutes(
+    dailyTime.minutesSinceMidnight + dailyAgainDelayMinutes,
+  );
+
   /// Daily reminder of a contraception to take. A plain reminder at the
   /// time she chose: the app gives no advice and checks nothing
   /// (CLAUDE.md, rule 7).
@@ -97,6 +109,7 @@ final class ReminderSettings {
     ClockTime? periodTime,
     bool? dailyEnabled,
     ClockTime? dailyTime,
+    bool? dailyAgainEnabled,
     bool? contraceptionEnabled,
     ClockTime? contraceptionTime,
     bool? signsEnabled,
@@ -107,6 +120,7 @@ final class ReminderSettings {
     periodTime: periodTime ?? this.periodTime,
     dailyEnabled: dailyEnabled ?? this.dailyEnabled,
     dailyTime: dailyTime ?? this.dailyTime,
+    dailyAgainEnabled: dailyAgainEnabled ?? this.dailyAgainEnabled,
     contraceptionEnabled: contraceptionEnabled ?? this.contraceptionEnabled,
     contraceptionTime: contraceptionTime ?? this.contraceptionTime,
     signsEnabled: signsEnabled ?? this.signsEnabled,
@@ -121,6 +135,7 @@ final class ReminderSettings {
       other.periodTime == periodTime &&
       other.dailyEnabled == dailyEnabled &&
       other.dailyTime == dailyTime &&
+      other.dailyAgainEnabled == dailyAgainEnabled &&
       other.contraceptionEnabled == contraceptionEnabled &&
       other.contraceptionTime == contraceptionTime &&
       other.signsEnabled == signsEnabled &&
@@ -133,6 +148,7 @@ final class ReminderSettings {
     periodTime,
     dailyEnabled,
     dailyTime,
+    dailyAgainEnabled,
     contraceptionEnabled,
     contraceptionTime,
     signsEnabled,
@@ -140,7 +156,23 @@ final class ReminderSettings {
   );
 }
 
-enum ReminderKind { periodApproaching, dailyEntry, contraception, comingSigns }
+enum ReminderKind {
+  periodApproaching,
+  dailyEntry,
+
+  /// The second reminder of a day that is still not logged.
+  dailyEntryAgain,
+  contraception,
+  comingSigns,
+}
+
+/// How long after the daily reminder the second one comes. One only: a day
+/// never gets a third (CLAUDE.md, rule 13).
+const int dailyAgainDelayMinutes = 120;
+
+/// What an iPhone keeps pending for one app. Anything beyond is dropped by
+/// the system without a word, so the plan must stay under it.
+const int maxPendingReminders = 64;
 
 /// One reminder to schedule: a calendar day and a time on the clock of the
 /// phone. Turning it into an actual instant is left to the caller.
@@ -210,14 +242,28 @@ List<PlannedReminder> planReminders({
   }
 
   if (settings.dailyEnabled) {
+    final again = settings.dailyAgainEnabled ? settings.dailyAgainTime : null;
     for (var i = 0; i < dailyReminderHorizonDays; i++) {
       final day = today.addDays(i);
-      if (!loggedDays.contains(day) && isFuture(day, settings.dailyTime)) {
+      if (loggedDays.contains(day)) {
+        continue;
+      }
+      if (isFuture(day, settings.dailyTime)) {
         planned.add(
           PlannedReminder(
             kind: ReminderKind.dailyEntry,
             day: day,
             time: settings.dailyTime,
+          ),
+        );
+      }
+      // Still to come when the first one has just gone by unanswered.
+      if (again != null && isFuture(day, again)) {
+        planned.add(
+          PlannedReminder(
+            kind: ReminderKind.dailyEntryAgain,
+            day: day,
+            time: again,
           ),
         );
       }

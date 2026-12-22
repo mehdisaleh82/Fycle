@@ -515,6 +515,21 @@ class AppLocalizationsEn extends AppLocalizations {
       'One notification a day, skipped when the day is already logged.';
 
   @override
+  String get reminderDailyAgainTitle => 'Second reminder';
+
+  @override
+  String reminderDailyAgainSubtitle(String time) {
+    return 'At $time, only if the day is still not logged.';
+  }
+
+  @override
+  String get reminderDailyAgainTooLate =>
+      'Your reminder is too late in the evening for a second one the same day.';
+
+  @override
+  String get notificationDailyAgainBody => 'Your day, in a few seconds?';
+
+  @override
   String get reminderDiscreetNote =>
       'Notifications stay discreet: they never mention your cycle. They are scheduled on this phone, without any server.';
 
