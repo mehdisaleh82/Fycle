@@ -17,7 +17,12 @@ env:
 
 jobs:
   testflight:
-    runs-on: macos-26
+    # GitHub runs short of Apple-silicon Macs: a build can wait fifteen
+    # minutes and be dropped before any step. A tag that holds "intel"
+    # (ios-intel-build-N) asks for an Intel Mac instead, from another pool,
+    # with the same system and the same Xcode. The app it makes is the same:
+    # only the machine that compiles it changes (decision 187).
+    runs-on: ${{ contains(github.ref_name, 'intel') && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4

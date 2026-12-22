@@ -892,6 +892,14 @@ Quatre retours après essai sur iPhone, corrigés à la demande de l'utilisateur
     - **Vérifié.** Sous Windows : tests de l'adresse, de `isKioskPage`, de la carte unique, de l'écran hors connexion et du profil mineur, avec une page factice. **Non vérifié** : l'affichage réel de la vue web, sur iPhone comme sur Android, qui ne se voit que sur un téléphone.
     - **Le kiosque devient un onglet** (23 décembre 2026, demande de l'utilisateur après essai de la compilation 43 : « un onglet à part entière »). Cinq onglets : Accueil, Journal, Bilan, Kiosque, Réglages (`HomeTab.kiosk`, `KioskTab` dans `lib/ui/kiosk_screen.dart`). La page s'affiche dans l'onglet, sous la mention « sélection automatique, personne n'a relu, aucun avis médical » ; la carte du kiosque est retirée des fiches. **La page n'est chargée que lorsqu'elle ouvre l'onglet**, jamais au lancement : l'onglet n'est construit que sélectionné, et un test vérifie que rien n'est demandé avant. L'exception reste bornée au même fichier, mais elle est désormais dans la barre principale : raison de plus de la retirer avant les stores. Vérifié sous Windows avec une page factice, y compris en gros caractères sur petit écran et de droite à gauche ; l'affichage réel reste à voir sur le téléphone.
 
+## Compilation iPhone quand GitHub manque de Mac (22 décembre 2026)
+
+187. **Un tag qui contient « intel » compile sur un Mac Intel** (`.github/workflows/ios.yml` ; complète 55 à 57).
+    - **Constat.** Le 22 décembre 2026, trois compilations de suite (tags `ios-build-44` à `46`) ont attendu quinze minutes puis ont été annulées par GitHub sans exécuter une seule étape : « The job was not acquired by Runner of type hosted ». Aucune minute consommée, rien à voir avec le code. La panne est connue et dure depuis la mi-novembre (dépôt `actions/runner-images`, signalement 15291) : elle touche tous les Mac Apple silicon de GitHub (`macos-26`, `macos-15`, `macos-latest`).
+    - **Décision.** Le tag habituel `ios-build-N` garde la machine habituelle, `macos-26`. Un tag `ios-intel-build-N` demande `macos-26-intel` : autre réserve de machines, même système, même Xcode. L'appli produite est la même, seule la machine qui la compile change ; elle est plus lente.
+    - **Numéros.** Le numéro vu dans TestFlight reste le numéro d'exécution du flux, pas celui du tag.
+    - **Non vérifié à l'écriture** : que Flutter et la signature se comportent de la même façon sur un Mac Intel. La première compilation par ce chemin est celle du tag `ios-intel-build-47`.
+
 ## Questions ouvertes
 
 - **Le nom « Fycle » dans l'appli** : l'utilisateur a demandé qu'il n'apparaisse plus. Fait pour l'en-tête (décision 118). Il reste au démarrage (« Bienvenue dans Fycle »), sur l'écran de verrouillage, dans les réglages et dans l'avertissement : à confirmer avant de le retirer partout.
