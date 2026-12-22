@@ -2,8 +2,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// Guardrail: the app never talks to the network. No exception.
-/// See CLAUDE.md, rules 1 to 3.
+/// Guardrail: the app never talks to the network, but for the screen of
+/// the kiosk, which shows one public web site (provisional: decision 186).
+/// See CLAUDE.md, rules 1 to 4.
 void main() {
   test('no Dart file under lib/ uses a network API', () {
     final problems = <String>[];
@@ -15,12 +16,35 @@ void main() {
     expect(problems, isEmpty, reason: problems.join('\n'));
   });
 
-  test('release Android manifest does not request network access', () {
+  test('only the screen of the kiosk shows a web page', () {
+    final users = [
+      for (final file in dartFilesIn('lib'))
+        if (file.readAsStringSync().contains(webViewImport))
+          file.path.replaceAll('\\', '/'),
+    ];
+    expect(users, ['lib/ui/kiosk_screen.dart']);
+
+    // It runs no script, and loads nothing but the kiosk.
+    final screen = File('lib/ui/kiosk_screen.dart').readAsStringSync();
+    expect(screen, contains('JavaScriptMode.disabled'));
+    expect(screen, isNot(contains('JavaScriptMode.unrestricted')));
+    expect(screen, isNot(contains('loadHtmlString')));
+    expect(screen, isNot(contains('runJavaScript')));
+    expect(screen, isNot(contains('addJavaScriptChannel')));
+    expect('loadRequest'.allMatches(screen), hasLength(1));
+    expect(screen, contains('isKioskPage(widget.address)'));
+  });
+
+  test('release Android manifest asks for the network for the kiosk only', () {
     final manifest = File('android/app/src/main/AndroidManifest.xml');
     expect(manifest.existsSync(), isTrue);
     final content = manifest.readAsStringSync();
-    expect(content, isNot(contains('android.permission.INTERNET')));
+    // The permission is there with the decision that allows it, and goes
+    // away with it.
+    expect(content, contains('android.permission.INTERNET'));
+    expect(content, contains('decision 186'));
     expect(content, isNot(contains('ACCESS_NETWORK_STATE')));
+    expect(content, isNot(contains('usesCleartextTraffic')));
   });
 
   test('iOS configuration does not relax transport security', () {
@@ -63,6 +87,9 @@ void main() {
     });
   });
 }
+
+/// The package that shows a web page: allowed in one file only.
+const webViewImport = 'package:webview_flutter';
 
 final _forbidden = <RegExp>[
   RegExp(r'''import\s+['"]dart:(html|js_interop|js)['"]'''),

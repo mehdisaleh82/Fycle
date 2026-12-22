@@ -3181,11 +3181,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kioskBody => 'Recent articles from the press, picked every day';
 
   @override
-  String get kioskIntimacyTitle => 'The intimacy newsstand';
-
-  @override
-  String get kioskIntimacyBody =>
-      'Sex, desire, first-person stories: what the press is writing';
+  String get kioskOffline =>
+      'The newsstand could not be loaded. Check your connection and try again.';
 
   @override
   String get kioskNote =>

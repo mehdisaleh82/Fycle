@@ -4958,7 +4958,7 @@ abstract class AppLocalizations {
   /// **'Written for the app, in the tone of a magazine. What touches on safety will be reviewed by a health professional.'**
   String get guideSourcesIntimacy;
 
-  /// Title of the button opening the web page of recent press articles.
+  /// Title of the button and of the screen showing the page of recent press articles.
   ///
   /// In en, this message translates to:
   /// **'Today\'s newsstand'**
@@ -4970,17 +4970,11 @@ abstract class AppLocalizations {
   /// **'Recent articles from the press, picked every day'**
   String get kioskBody;
 
-  /// No description provided for @kioskIntimacyTitle.
+  /// Shown in place of the page of press articles when it cannot be loaded.
   ///
   /// In en, this message translates to:
-  /// **'The intimacy newsstand'**
-  String get kioskIntimacyTitle;
-
-  /// No description provided for @kioskIntimacyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Sex, desire, first-person stories: what the press is writing'**
-  String get kioskIntimacyBody;
+  /// **'The newsstand could not be loaded. Check your connection and try again.'**
+  String get kioskOffline;
 
   /// No description provided for @kioskNote.
   ///

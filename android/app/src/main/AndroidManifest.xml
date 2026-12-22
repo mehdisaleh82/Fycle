@@ -1,4 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- For the screen of the kiosk only, which shows one public web site
+         and sends nothing of hers. Provisional: to be removed before the
+         stores (docs/DECISIONS.md, decision 186). -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="fycle"
         android:allowBackup="false"

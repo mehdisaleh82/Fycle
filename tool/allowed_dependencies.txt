@@ -19,6 +19,7 @@ pdf                     # pure Dart, writes the report for the doctor on the pho
 sqlite3                 # encrypted local database (SQLite3 Multiple Ciphers)
 timezone                # date type required by flutter_local_notifications
 url_launcher            # flutter.dev, asks the system to open a page in the browser; makes no network call itself
+webview_flutter         # flutter.dev, web view of the system, used by the screen of the kiosk only (decision 186, provisional)
 
 # Direct, development only
 flutter_lints           # flutter.dev, static analysis rules
@@ -122,6 +123,9 @@ uuid                    # required by health, random identifiers, no network
 vector_math
 vm_service
 web                     # dart.dev, browser bindings, unused on mobile
+webview_flutter_android # webview_flutter on Android
+webview_flutter_platform_interface
+webview_flutter_wkwebview  # webview_flutter on iOS
 win32
 win32_registry          # required by device_info_plus on Windows only
 windows_file_picker

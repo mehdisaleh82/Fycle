@@ -10,7 +10,7 @@ Avant toute tâche, lire `docs/SPEC.md` (périmètre et jalons) et `docs/DECISIO
 1. Les données de l'utilisatrice restent sur l'appareil. Aucun envoi réseau de données de santé, jamais. Seule sortie admise : un fichier chiffré que l'utilisatrice range elle-même, ou fait ranger automatiquement, dans son propre espace de fichiers (Fichiers, iCloud Drive, équivalent Android). L'appli n'émet aucun appel réseau pour cela.
 2. Aucun compte, aucun serveur applicatif.
 3. Aucun SDK tiers d'analyse, de publicité, de suivi ou de rapport de plantage distant.
-4. Toute nouvelle dépendance est proposée et justifiée avant d'être ajoutée. Elle ne doit émettre aucun appel réseau depuis l’appli. Un téléchargement pendant la compilation est admis s’il est vérifié par empreinte et consigné dans `docs/DECISIONS.md`. Seule exception : le paquet d'achat intégré, qui passe par le store du système.
+4. Toute nouvelle dépendance est proposée et justifiée avant d'être ajoutée. Elle ne doit émettre aucun appel réseau depuis l’appli. Un téléchargement pendant la compilation est admis s’il est vérifié par empreinte et consigné dans `docs/DECISIONS.md`. Exceptions : le paquet d'achat intégré, qui passe par le store du système ; et, à titre provisoire pendant les essais, l'écran du kiosque, qui affiche dans l'appli les pages publiques du kiosque et rien d'autre, sans rien envoyer de l'utilisatrice (décision 186). Cette seconde exception est à retirer avant toute publication sur un store.
 5. La base locale est chiffrée. La clé est stockée dans le trousseau sécurisé du système (Keychain, Keystore), jamais dans le code ni dans la base.
 6. L'export de ses propres données par l'utilisatrice est toujours gratuit.
 7. Aucune allégation médicale : pas de contraception, pas de diagnostic, pas de « jours sans risque ». Une prédiction est une estimation, affichée avec une fourchette. Cela vaut pour l'ovulation, la fertilité, la grossesse et la périménopause. Un rappel de contraception est un simple rappel, sans conseil. Tout texte médical est relu par un professionnel de santé avant publication, jamais seulement généré.
@@ -60,6 +60,6 @@ Avant toute tâche, lire `docs/SPEC.md` (périmètre et jalons) et `docs/DECISIO
 ## Garde-fous automatiques à créer puis à maintenir
 
 - Un test échoue si une dépendance absente de la liste blanche apparaît (`tool/allowed_dependencies.txt`).
-- Un test échoue si du code de `lib/` utilise une API réseau, sans exception. L'achat intégré passe par le paquet officiel et le store du système, jamais par du code réseau maison.
+- Un test échoue si du code de `lib/` utilise une API réseau. L'achat intégré passe par le paquet officiel et le store du système, jamais par du code réseau maison. Seule exception, provisoire : `lib/ui/kiosk_screen.dart`, seul fichier autorisé à afficher une page web (décision 186) ; le test vérifie qu'il est le seul.
 - Un test échoue si `lib/domain/` importe Flutter.
 - Ces tests tournent à chaque `flutter test` et dans l'intégration continue.

@@ -4,6 +4,7 @@ import 'package:fycle/domain/further_reading.dart';
 import 'package:fycle/domain/kiosk.dart';
 import 'package:fycle/l10n/app_localizations.dart';
 import 'package:fycle/ui/guides_screen.dart';
+import 'package:fycle/ui/kiosk_screen.dart';
 import 'package:fycle/ui/links.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -89,9 +90,10 @@ void main() {
       kioskAddress(languageCode: 'fr', intimacy: false).path,
       endsWith('/fr/index.html'),
     );
+    // One kiosk: with intimacy, the page that holds every topic.
     expect(
       kioskAddress(languageCode: 'fr', intimacy: true).path,
-      endsWith('/fr/intimacy.html'),
+      endsWith('/fr/all.html'),
     );
     // A language the kiosk is not written in gets English.
     expect(
@@ -105,7 +107,7 @@ void main() {
     );
     expect(
       kioskAddress(languageCode: 'en', countryCode: 'GB', intimacy: true).path,
-      endsWith('/en/gb/intimacy.html'),
+      endsWith('/en/gb/all.html'),
     );
     // A country without pages of its own, or one that does not go with
     // the language, gets the pages of the language.
@@ -122,10 +124,65 @@ void main() {
       expect(address.scheme, 'https');
       expect(address.hasQuery, isFalse);
       expect(address.hasFragment, isFalse);
+      expect(isKioskPage(address), isTrue);
     }
   });
 
-  testWidgets('the kiosk is handed to the system, in her language', (
+  test('the screen of the kiosk loads the kiosk and nothing else', () {
+    final page = kioskAddress(languageCode: 'fr', intimacy: true);
+    expect(isKioskPage(page), isTrue);
+    // An article, a look-alike, an address that carries something.
+    for (final other in [
+      'https://www.example.org/article',
+      'http://${page.host}${page.path}',
+      'https://${page.host}/another-site/fr/all.html',
+      'https://${page.host}.example.org${page.path}',
+      '$page?who=her',
+      'https://someone@${page.host}${page.path}',
+    ]) {
+      expect(isKioskPage(Uri.parse(other)), isFalse, reason: other);
+    }
+  });
+
+  /// Opens the kiosk from the guides, with a page that loads nothing.
+  Future<List<Uri>> openKiosk(
+    WidgetTester tester, {
+    int? birthYear,
+    String locale = 'en',
+  }) async {
+    final shown = <Uri>[];
+    final before = buildKioskPage;
+    buildKioskPage = (address, {required onFailed}) {
+      shown.add(address);
+      return TextButton(
+        key: const ValueKey('fake-page-fails'),
+        onPressed: onFailed,
+        child: const Text('page'),
+      );
+    };
+    addTearDown(() => buildKioskPage = before);
+
+    final harness = Harness(tester);
+    await harness.seed(
+      days: periodFrom(CalendarDay(2026, 2, 28)),
+      birthYear: birthYear,
+    );
+    await harness.pumpApp(locale: locale);
+    await openReview(tester);
+    await tapVisible(tester, key('open-guides'));
+    await tester.scrollUntilVisible(
+      key('open-kiosk'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    // One kiosk, not two.
+    expect(key('open-kiosk-intimacy'), findsNothing);
+    await tapVisible(tester, key('open-kiosk'));
+    await tester.pumpAndSettle();
+    return shown;
+  }
+
+  testWidgets('the kiosk is one page shown in the app, in her language', (
     tester,
   ) async {
     final opened = <Uri>[];
@@ -136,44 +193,40 @@ void main() {
     // A phone set to Belgium.
     tester.platformDispatcher.localeTestValue = const Locale('fr', 'BE');
     addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-    final harness = Harness(tester);
-    await harness.seed(days: periodFrom(CalendarDay(2026, 2, 28)));
-    await harness.pumpApp(locale: 'fr');
-    await openReview(tester);
-    await tapVisible(tester, key('open-guides'));
+    final shown = await openKiosk(tester, locale: 'fr');
 
-    for (final name in ['open-kiosk', 'open-kiosk-intimacy']) {
-      await tester.scrollUntilVisible(
-        key(name),
-        300,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tapVisible(tester, key(name));
-    }
-    expect(opened, [
-      kioskAddress(languageCode: 'fr', countryCode: 'BE', intimacy: false),
+    expect(find.byType(KioskScreen), findsOneWidget);
+    expect(shown, [
       kioskAddress(languageCode: 'fr', countryCode: 'BE', intimacy: true),
     ]);
-    expect(opened.first.path, endsWith('/fr/be/index.html'));
+    expect(shown.single.path, endsWith('/fr/be/all.html'));
+    // Nothing is handed to the browser to show it.
+    expect(opened, isEmpty);
   });
 
-  testWidgets('the kiosk about intimacy is not offered to a minor', (
+  testWidgets('the kiosk says so when the page cannot be loaded', (
     tester,
   ) async {
-    final harness = Harness(tester);
-    await harness.seed(
-      days: periodFrom(CalendarDay(2026, 2, 28)),
-      birthYear: 2011,
-    );
-    await harness.pumpApp();
-    await openReview(tester);
-    await tapVisible(tester, key('open-guides'));
-    await tester.scrollUntilVisible(
-      key('open-kiosk'),
-      300,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(key('open-kiosk-intimacy'), findsNothing);
+    final shown = await openKiosk(tester);
+    await tester.tap(key('fake-page-fails'));
+    await tester.pumpAndSettle();
+    expect(key('kiosk-offline'), findsOneWidget);
+    expect(key('fake-page-fails'), findsNothing);
+
+    await tester.tap(key('kiosk-retry'));
+    await tester.pumpAndSettle();
+    expect(key('kiosk-offline'), findsNothing);
+    expect(shown, hasLength(2));
+  });
+
+  testWidgets('the kiosk of a minor holds nothing about intimacy', (
+    tester,
+  ) async {
+    final shown = await openKiosk(tester, birthYear: 2011);
+    expect(shown.single.path, endsWith('/index.html'));
+    expect(shown.single.path, isNot(contains('all.html')));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
     // Nor the outside pages about sex.
     await tester.scrollUntilVisible(
       key('links-fertility'),

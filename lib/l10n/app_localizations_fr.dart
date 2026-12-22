@@ -3209,11 +3209,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Des articles récents de la presse, choisis chaque jour';
 
   @override
-  String get kioskIntimacyTitle => 'Le kiosque Intimité';
-
-  @override
-  String get kioskIntimacyBody =>
-      'Sexe, désir, témoignages : ce que la presse écrit en ce moment';
+  String get kioskOffline =>
+      'Le kiosque n\'a pas pu être chargé. Vérifie ta connexion et réessaie.';
 
   @override
   String get kioskNote =>

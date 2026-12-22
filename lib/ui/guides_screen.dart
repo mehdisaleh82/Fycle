@@ -11,6 +11,7 @@ import '../l10n/app_localizations.dart';
 import 'art.dart';
 import 'cycle_model.dart';
 import 'home_cards.dart';
+import 'kiosk_screen.dart';
 import 'links.dart';
 
 String guideTopicLabel(AppLocalizations l10n, GuideTopic topic) =>
@@ -314,8 +315,8 @@ class GuideCard extends StatelessWidget {
 }
 
 /// The way to the kiosk: recent articles from the press, on a web page
-/// rebuilt every day and opened in the browser of the phone. The page
-/// about intimacy is offered only to the one who is shown that topic.
+/// rebuilt every day and shown in a screen of the app. There is one kiosk:
+/// it holds intimacy only for the one who is shown that topic.
 class KioskCard extends StatelessWidget {
   const KioskCard({super.key, required this.intimacy});
 
@@ -333,38 +334,23 @@ class KioskCard extends StatelessWidget {
       children: [
         Card(
           key: const ValueKey('kiosk'),
-          child: Column(
-            children: [
-              ListTile(
-                key: const ValueKey('open-kiosk'),
-                leading: const Icon(Icons.newspaper_outlined),
-                title: Text(l10n.kioskTitle),
-                subtitle: Text(l10n.kioskBody),
-                trailing: const Icon(Icons.open_in_new),
-                onTap: () => openLink(
-                  kioskAddress(
+          child: ListTile(
+            key: const ValueKey('open-kiosk'),
+            leading: const Icon(Icons.newspaper_outlined),
+            title: Text(l10n.kioskTitle),
+            subtitle: Text(l10n.kioskBody),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => KioskScreen(
+                  address: kioskAddress(
                     languageCode: language,
                     countryCode: country,
-                    intimacy: false,
+                    intimacy: intimacy,
                   ),
                 ),
               ),
-              if (intimacy)
-                ListTile(
-                  key: const ValueKey('open-kiosk-intimacy'),
-                  leading: const Icon(Icons.favorite_outline),
-                  title: Text(l10n.kioskIntimacyTitle),
-                  subtitle: Text(l10n.kioskIntimacyBody),
-                  trailing: const Icon(Icons.open_in_new),
-                  onTap: () => openLink(
-                    kioskAddress(
-                      languageCode: language,
-                      countryCode: country,
-                      intimacy: true,
-                    ),
-                  ),
-                ),
-            ],
+            ),
           ),
         ),
         Padding(

@@ -875,6 +875,22 @@ Quatre retours après essai sur iPhone, corrigés à la demande de l'utilisateur
 
 185. **Ce qui est vérifié, et où.** Sous Windows : tous les tests (737), dont le choix du conseil, les sueurs nocturnes, les deux vues de la carte, l'anneau ouvert, et les parcours existants déplacés vers l'onglet Journal ; rendu contrôlé sur des captures du moteur de test, en clair et en sombre. En attente de l'iPhone : le confort réel de la ligne et de l'anneau ouvert, et l'avis de la testeuse.
 
+## Un seul kiosque, affiché dans l'appli (22 décembre 2026)
+
+186. **Le kiosque devient unique et s'affiche dans un écran de l'appli : exception provisoire aux règles 1 et 4** (demandes de l'utilisateur : réunir « kiosque du jour » et « kiosque Intimité » ; ne plus voir son nom dans l'adresse ouverte par le navigateur, sans payer de nom de domaine pour l'instant ; modifie 169, 175 et 176).
+    - **Décidé par l'utilisateur, en connaissance du coût.** Proposé d'abord : un nom de domaine (prévu avant les stores par la décision 169) ou une organisation GitHub gratuite, qui cachent le nom sans toucher aux règles. Retenu : afficher la page dans l'appli, « juste pour les tests » ; un nom de domaine sera pris au moment du déploiement.
+    - **Un seul kiosque.** Le site publie une page de plus par langue et par pays, `all.html` : l'intimité d'abord, puis les autres rubriques. L'appli n'a plus qu'une carte : elle ouvre `all.html` pour celle à qui la rubrique « Intimité » est montrée, `index.html` (sans rien sur le sexe) pour les autres. La règle « jamais à une mineure, ni quand Vie sexuelle est coupé » (168, 174) est inchangée. `intimacy.html` reste publiée pour les versions déjà installées.
+    - **L'exception, tenue au plus serré** (`lib/ui/kiosk_screen.dart`, seul fichier qui importe `webview_flutter`).
+        - L'écran ne charge qu'une page du kiosque (`isKioskPage`, Dart pur, testé) : même site, `https`, sans paramètre. Toute autre adresse, donc tout article touché, part dans le navigateur du téléphone comme avant : les sites des journaux ne s'ouvrent pas dans Fycle.
+        - JavaScript est coupé. Aucun pont entre la page et l'appli, aucun HTML fabriqué par l'appli.
+        - Rien de l'utilisatrice ne part : l'adresse porte la langue et la région du téléphone, rien d'autre. L'appli n'envoie aucune donnée et ne lit rien de la page.
+        - Hors connexion : un message et « Réessayer ».
+    - **Ce qui est perdu tant que l'exception dure.** L'appli Android publiée demande désormais la permission `INTERNET` (manifeste principal, avec renvoi à cette décision). La phrase « l'appli n'émet aucune requête réseau » n'est plus vraie : l'appli, par la vue web du système, appelle l'hébergeur du kiosque (GitHub Pages) et les sites des journaux pour les vignettes, qui voient l'adresse IP. La page « preuve de confidentialité » (décision sur la sortie) ne peut pas être écrite dans cet état.
+    - **Nouveau paquet** (règle 4) : `webview_flutter` (équipe Flutter), avec `webview_flutter_android`, `webview_flutter_wkwebview` et `webview_flutter_platform_interface`. Il utilise la vue web du système (WKWebView, WebView Android) : pas de moteur embarqué, pas de téléchargement à la compilation.
+    - **Garde-fous** (`test/guardrails/network_test.dart`). Le test réseau reste entier pour tout `lib/`. Un test de plus : seul `kiosk_screen.dart` importe le paquet, JavaScript y est coupé, il n'y a qu'un chargement et il passe par `isKioskPage`. Le test du manifeste exige que la permission porte le renvoi à cette décision, et refuse toujours `ACCESS_NETWORK_STATE` et le trafic en clair.
+    - **À retirer avant les stores.** Quand le kiosque aura son nom de domaine : revenir à l'ouverture dans le navigateur (`openLink`), retirer `webview_flutter`, la permission `INTERNET`, l'exception de `CLAUDE.md` et le test qui la borne.
+    - **Vérifié.** Sous Windows : tests de l'adresse, de `isKioskPage`, de la carte unique, de l'écran hors connexion et du profil mineur, avec une page factice. **Non vérifié** : l'affichage réel de la vue web, sur iPhone comme sur Android, qui ne se voit que sur un téléphone.
+
 ## Questions ouvertes
 
 - **Le nom « Fycle » dans l'appli** : l'utilisateur a demandé qu'il n'apparaisse plus. Fait pour l'en-tête (décision 118). Il reste au démarrage (« Bienvenue dans Fycle »), sur l'écran de verrouillage, dans les réglages et dans l'avertissement : à confirmer avant de le retirer partout.
