@@ -3197,10 +3197,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'The newsstand could not be loaded. Check your connection and try again.';
 
   @override
-  String get kioskNote =>
-      'Picked automatically from the press: nobody has read these articles for you, and none is medical advice.';
-
-  @override
   String get phaseTitle => 'Your cycle today';
 
   @override

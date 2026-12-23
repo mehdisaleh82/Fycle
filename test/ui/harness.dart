@@ -440,7 +440,6 @@ Future<void> walkEveryScreen(WidgetTester tester, Harness harness) async {
 
   // The kiosk, in its own tab.
   await openKioskTab(tester);
-  expect(find.byKey(const ValueKey('kiosk-note')), findsOneWidget);
   expect(find.byKey(const ValueKey('kiosk-page')), findsOneWidget);
 
   // Settings and its dialogs.

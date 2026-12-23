@@ -1044,7 +1044,6 @@
   "@tabKiosk": {"description": "Short name of the tab showing the page of recent press articles."},
   "kioskOffline": "The newsstand could not be loaded. Check your connection and try again.",
   "@kioskOffline": {"description": "Shown in place of the page of press articles when it cannot be loaded."},
-  "kioskNote": "Picked automatically from the press: nobody has read these articles for you, and none is medical advice.",
   "phaseTitle": "Your cycle today",
   "phaseEstimated": "{phase} · estimate",
   "@phaseEstimated": {"placeholders": {"phase": {"type": "String"}}},

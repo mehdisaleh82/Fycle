@@ -187,7 +187,8 @@ void main() {
     final shown = await openKiosk(tester, locale: 'fr');
 
     expect(find.byType(KioskTab), findsOneWidget);
-    expect(key('kiosk-note'), findsOneWidget);
+    // The page says by itself how it was made: the app adds no sentence.
+    expect(key('kiosk-note'), findsNothing);
     expect(shown.toSet(), {
       kioskAddress(languageCode: 'fr', countryCode: 'BE', intimacy: true),
     });

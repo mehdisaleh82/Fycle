@@ -827,7 +827,6 @@
   "guideSourcesIntimacy": "Écrit pour l'appli, sur le ton d'un magazine. Ce qui touche à la sécurité sera relu par un professionnel de santé.",
   "tabKiosk": "Kiosque",
   "kioskOffline": "Le kiosque n'a pas pu être chargé. Vérifie ta connexion et réessaie.",
-  "kioskNote": "Sélection automatique dans la presse : personne n'a relu ces articles pour toi, et aucun n'est un avis médical.",
   "phaseTitle": "Ton cycle aujourd'hui",
   "phaseEstimated": "{phase} · estimation",
   "phaseHormones": "Hormones",

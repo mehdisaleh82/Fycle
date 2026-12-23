@@ -4994,12 +4994,6 @@ abstract class AppLocalizations {
   /// **'The newsstand could not be loaded. Check your connection and try again.'**
   String get kioskOffline;
 
-  /// No description provided for @kioskNote.
-  ///
-  /// In en, this message translates to:
-  /// **'Picked automatically from the press: nobody has read these articles for you, and none is medical advice.'**
-  String get kioskNote;
-
   /// No description provided for @phaseTitle.
   ///
   /// In en, this message translates to:

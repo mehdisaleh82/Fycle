@@ -70,25 +70,8 @@ class _KioskTabState extends State<KioskTab> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         widget.header,
-        // With very large text on a small phone, the note scrolls within
-        // a share of the screen: the page always keeps most of it.
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(context).height * 0.25,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsetsDirectional.only(
-              start: 20,
-              end: 20,
-              bottom: 8,
-            ),
-            child: Text(
-              l10n.kioskNote,
-              key: const ValueKey('kiosk-note'),
-              style: theme.textTheme.bodySmall,
-            ),
-          ),
-        ),
+        // No note of the app above the page: the page itself ends with
+        // one (picked automatically, nobody read it, no medical advice).
         Expanded(
           child: _failed
               ? Center(

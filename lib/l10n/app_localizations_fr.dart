@@ -3224,10 +3224,6 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le kiosque n\'a pas pu être chargé. Vérifie ta connexion et réessaie.';
 
   @override
-  String get kioskNote =>
-      'Sélection automatique dans la presse : personne n\'a relu ces articles pour toi, et aucun n\'est un avis médical.';
-
-  @override
   String get phaseTitle => 'Ton cycle aujourd\'hui';
 
   @override
